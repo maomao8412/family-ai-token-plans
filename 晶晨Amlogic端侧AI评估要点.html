@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>晶晨 Amlogic 端侧 AI 生态评估要点</title>
+<style>
+:root{
+  --paper:#faf8f4; --ink:#1c2b3a; --ink-soft:#4a5b6b; --navy:#1a3a5c; --navy-deep:#0f2740;
+  --amber:#c9771e; --amber-soft:#f3e2cc; --line:#e0d9cc; --card:#ffffff;
+  --good:#2f6b4f; --warn:#a8452c;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --serif:Georgia,"Songti SC","SimSun",serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.75;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(16px,4vw,48px)}
+header.top{padding:clamp(40px,6vw,72px) 0 32px;border-bottom:1px solid var(--line)}
+.kicker{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--amber);font-weight:600;margin:0 0 14px}
+h1{font-family:var(--serif);font-size:clamp(28px,4.2vw,46px);line-height:1.25;margin:0 0 18px;color:var(--navy-deep);letter-spacing:-.01em}
+.lede{font-size:clamp(15px,1.6vw,17px);color:var(--ink-soft);max-width:760px;margin:0 0 22px}
+.meta{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:12.5px;color:var(--ink-soft)}
+.meta b{color:var(--navy);font-weight:600}
+nav.toc{position:sticky;top:0;z-index:20;background:rgba(250,248,244,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin-bottom:8px}
+nav.toc ul{display:flex;gap:4px;overflow-x:auto;list-style:none;margin:0;padding:10px 0;scrollbar-width:none}
+nav.toc ul::-webkit-scrollbar{display:none}
+nav.toc a{white-space:nowrap;font-size:13px;color:var(--ink-soft);text-decoration:none;padding:5px 11px;border-radius:999px}
+nav.toc a:hover{background:var(--amber-soft);color:var(--navy)}
+section{padding:clamp(32px,4.5vw,54px) 0;border-bottom:1px solid var(--line)}
+h2{font-family:var(--serif);font-size:clamp(21px,2.4vw,28px);color:var(--navy-deep);margin:0 0 6px;line-height:1.35}
+.sub{font-size:13px;color:var(--amber);font-weight:600;letter-spacing:.08em;margin:0 0 10px}
+h3{font-size:16.5px;color:var(--navy);margin:30px 0 10px}
+p{margin:0 0 14px}
+strong{color:var(--navy-deep)}
+.verdict{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin:22px 0 0}
+.v{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:8px;padding:16px 18px}
+.v .n{font-family:var(--serif);font-size:12px;color:var(--amber);letter-spacing:.14em;margin-bottom:6px}
+.v h4{margin:0 0 6px;font-size:15px;color:var(--navy-deep)}
+.v p{margin:0;font-size:13.5px;color:var(--ink-soft);line-height:1.65}
+.v .act{margin-top:10px;font-size:12.5px;color:var(--good);border-top:1px dashed var(--line);padding-top:8px}
+.v .act b{color:var(--good)}
+table{width:100%;border-collapse:collapse;margin:18px 0 8px;font-size:13.5px;background:var(--card)}
+caption{caption-side:top;text-align:left;font-size:12.5px;color:var(--ink-soft);padding-bottom:8px}
+th{background:var(--navy);color:#fff;text-align:left;padding:10px 12px;font-weight:600;font-size:12.5px;letter-spacing:.03em}
+td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr:nth-child(even){background:#fdfcfa}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600;color:var(--navy)}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:4px;font-weight:600;white-space:nowrap}
+.t-ok{background:#e4efe8;color:var(--good)}
+.t-mid{background:var(--amber-soft);color:#8a5214}
+.t-no{background:#f6e3dd;color:var(--warn)}
+.note{background:#fdfaf3;border:1px solid var(--line);border-left:3px solid var(--navy);border-radius:6px;padding:14px 16px;margin:18px 0;font-size:13.5px;color:var(--ink-soft)}
+.note b{color:var(--navy-deep)}
+.warn-box{background:#fdf4f1;border:1px solid #efd6cc;border-left:3px solid var(--warn);border-radius:6px;padding:14px 16px;margin:18px 0;font-size:13.5px;color:#7a3520}
+ul.clean{margin:0 0 14px;padding-left:20px}
+ul.clean li{margin-bottom:7px;font-size:14px}
+ol.q{margin:0;padding-left:22px}
+ol.q li{margin-bottom:11px;font-size:14px}
+ol.q b{color:var(--navy-deep)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin:16px 0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px}
+.box h4{margin:0 0 10px;font-size:14.5px;color:var(--navy-deep);display:flex;align-items:center;gap:8px}
+.box h4 span{font-size:11px;padding:1px 7px;border-radius:4px;background:var(--amber-soft);color:#8a5214;font-weight:600}
+.box ul{margin:0;padding-left:18px;font-size:13.5px;color:var(--ink-soft)}
+.box li{margin-bottom:6px}
+a{color:var(--navy);text-decoration-color:var(--amber);text-underline-offset:2px}
+a:hover{color:var(--amber)}
+footer{padding:34px 0 56px;font-size:12.5px;color:var(--ink-soft)}
+footer h3{font-size:13px;color:var(--navy);margin:0 0 10px}
+footer ul{margin:0;padding-left:18px}
+footer li{margin-bottom:5px}
+@media (max-width:640px){
+  table{display:block;overflow-x:auto;white-space:nowrap}
+  td,th{padding:8px 10px}
+}
+@media print{
+  nav.toc{display:none}
+  body{background:#fff}
+  section{break-inside:avoid-page;border-bottom:1px solid #ddd}
+  a{color:#000;text-decoration:none}
+  a[href^="http"]::after{content:" (" attr(href) ")";font-size:10px;color:#666}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <p class="kicker">生态评估 · Edge AI · 2026-12-24</p>
+    <h1>晶晨 Amlogic 端侧 AI 生态<br>评估要点</h1>
+    <p class="lede">2026 年 12 月 22 日，晶晨上线 Amlogic AI 开发者门户（amlogic-nn.github.io），并在 GitHub 开放 Amlogic-NN 开源组织：六入口、六件工具、11 个仓库、77 个模型、公开实测性能库。这份评估只回答一个问题——它对我们在推的三条线（电视盒子 Open Router、Token 计量与电表、AgentHub 社区）分别意味着什么，现在能做什么。</p>
+    <div class="meta">
+      <span>数据快照：<b>性能库 2026-10-12</b></span>
+      <span>门户核对：<b>2026-12-24</b></span>
+      <span>参考平台：<b>A311Y3（6nm / 8 TOPS NPU）</b></span>
+      <span>结论性质：<b>公开资料评估，未做实测</b></span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="目录">
+  <div class="wrap">
+    <ul>
+      <li><a href="#s1">结论先行</a></li>
+      <li><a href="#s2">门户盘点</a></li>
+      <li><a href="#s3">性能解读</a></li>
+      <li><a href="#s4">三条产品线</a></li>
+      <li><a href="#s5">空白与机会</a></li>
+      <li><a href="#s6">待验证清单</a></li>
+      <li><a href="#s7">来源</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<section id="s1">
+  <p class="sub">EXECUTIVE SUMMARY</p>
+  <h2>结论先行：五条判断</h2>
+  <p>晶晨这次不是发新品，是补生态短板。对我们是好消息，但窗口不长——它在同一时间做了"入口 + 开源 + 性能透明 + Agent 预留"四件事，说明它清楚端侧 AI 的竞争点在开发者而不是芯片参数。</p>
+
+  <div class="verdict">
+    <div class="v">
+      <div class="n">判断 01</div>
+      <h4>电视盒子方案：可行性从"设想"变成"可算账"</h4>
+      <p>盒子主控基本就是晶晨芯片，现在有官方同口径数据：4B 模型 9.0 tok/s、1.5B 22.7 tok/s、0.5B 63.6 tok/s。路由策略的边界第一次能用数字定，不用再估。</p>
+      <div class="act"><b>动作：</b>用这份数据重算"端侧兜底 + 云端主力"的分流比例与成本模型。</div>
+    </div>
+    <div class="v">
+      <div class="n">判断 02</div>
+      <h4>端侧只适合做小模型兜底，7B 以上不是主力</h4>
+      <p>Llama2-7B 5.4 tok/s（约 185ms/token）、MiniCPM-V 8B 2.1 tok/s，交互体感明显不够。真正可用区间是 0.5B–1.5B（22–86 tok/s）。这是内存带宽限制，不是算力不够。</p>
+      <div class="act"><b>动作：</b>产品话术不要承诺"本地跑大模型"，承诺"本地跑小模型、敏感数据不出户"。</div>
+    </div>
+    <div class="v">
+      <div class="n">判断 03</div>
+      <h4>Token 计量：他们公开的是实验室数据，缺真实工况</h4>
+      <p>门户给了吞吐、TTFT、内存、精度，但<b>没有功耗、没有并发、没有温度与长时间运行</b>。而"电表"要的恰恰是这些。这个空白目前没人填。</p>
+      <div class="act"><b>动作：</b>把"端侧真实工况计量"作为电表产品的差异化切入点。</div>
+    </div>
+    <div class="v">
+      <div class="n">判断 04</div>
+      <h4>AgentHub：他们预留了 Skills / MCP，但社区是空的</h4>
+      <p>门户有 Skills / MCP 板块，标注"Published links coming soon"；QQ 群和 Discord 都还是"Being created"。芯片厂商能做工具链，做不了社区运营和结算。</p>
+      <div class="act"><b>动作：</b>把晶晨列为第一批生态合作方，而不是潜在竞争者。</div>
+    </div>
+    <div class="v">
+      <div class="n">判断 05</div>
+      <h4>Agent Server 自带"端云路由"实验特性，是信号也是提醒</h4>
+      <p>它兼容 OpenAI API，支持流式、工具调用、ASR、KV-cache 复用，还有端云路由实验特性——和我们的入口设想同向。底层能力下沉到芯片厂，我们必须在"计量 + 结算 + 协作"上建立不可替代性。</p>
+      <div class="act"><b>动作：</b>明确边界：我们不做推理引擎，做计费与协作层。</div>
+    </div>
+  </div>
+</section>
+
+<section id="s2">
+  <p class="sub">01 · PORTAL AUDIT</p>
+  <h2>门户盘点：比新闻稿更细的六个入口</h2>
+  <p>以门户首页实际呈现为准（2026-12-24 核对）。有两处与媒体稿不一致，已在表中标注——这类差异在做对外材料时要按门户数字，不要引用媒体稿。</p>
+
+  <table>
+    <caption>表 1　六大入口的实际状态（以门户首页为准）</caption>
+    <thead><tr><th style="width:16%">入口</th><th style="width:34%">内容</th><th style="width:14%">实际数字</th><th>对我们的用处</th></tr></thead>
+    <tbody>
+      <tr><td><b>SDK / Toolkit</b></td><td>ONNX / GGUF 模型转换，Python 与 C/C++ 双接口；六件工具：NN Toolkit、NN Edge Toolkit Lite、LLM Edge Toolkit Lite、Agent Server、NN Runtime、LLM Runtime</td><td>2 条集成路径</td><td>原型期 Python 几天跑通，量产切 C/C++</td></tr>
+      <tr><td><b>Model Demos</b></td><td>可运行示例，含前处理、后处理与平台说明；覆盖检测（YOLOv5–v11、YOLOX）、分割（MobileSAM）、OCR（PaddleOCR v4/v5）、语音（Whisper）、多模态（CLIP）</td><td class="num">77 个模型</td><td>选型可直接查，不用自己试</td></tr>
+      <tr><td><b>Performance</b></td><td>五个子页：CNN 吞吐、LLM/VLM 运行时、CNN 精度、LLM 困惑度、MMLU 精度；可按平台筛选并导出 CSV</td><td>快照 2026-10-12</td><td>本评估的核心数据源</td></tr>
+      <tr><td><b>ADLA Hub</b></td><td>已按芯片编译好的模型包，Hugging Face 与 ModelScope 双镜像</td><td class="num">2 个仓库</td><td>省掉编译环节，可直接部署</td></tr>
+      <tr><td><b>Doc Center</b></td><td>快速上手、API 参考、算子列表、部署指南</td><td class="num">15 条 <span class="tag t-mid">媒体稿写 24</span></td><td>算子覆盖决定模型能不能落</td></tr>
+      <tr><td><b>Agent Examples</b></td><td>参考应用，以及 Agent 客户端如何连到端侧服务；已发布 Agent Client Integration 文档，覆盖 PicoClaw、DeepSeek Harness、LangChain</td><td>OpenAI 兼容</td><td>我们的入口可直接对接</td></tr>
+      <tr><td><b>Skills / MCP</b></td><td>视觉、音频与工具调用的扩展资源</td><td><span class="tag t-no">Coming soon</span></td><td><b>空位</b>：他们想做但还没做</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note">
+    <b>平台口径：</b>门户首页写的是 <b>77 个模型、8 个芯片平台、4 个操作系统目标、15 条文档</b>。媒体稿中的"24 份文档"与门户不一致，建议对外一律引用门户数字并注明快照时间。
+  </div>
+
+  <h3>11 个开源仓库的实质</h3>
+  <p>主要工具以 Apache-2.0 开源，关键不在于数量，而在于它选的都是"兼容现有生态"的路线：</p>
+  <ul class="clean">
+    <li><b>amlnn-llama.cpp</b>（ADLA 版）：把成熟的 llama.cpp / GGUF 体系接进自家 NPU，首次运行自动编译并缓存，也可在 x86 主机预生成产物再部署——这是给量产准备的。</li>
+    <li><b>amlnn-google-ai-ecosystem</b>：对接 NNAPI、LiteRT、MediaPipe。</li>
+    <li><b>amlnn-third-party-runtime</b>：适配 NNStreamer、ExecuTorch、ONNX Runtime、MNN。</li>
+    <li><b>aml-onnxruntime</b>：微软 ONNX Runtime 的适配分支。</li>
+    <li><b>amlnn-multibackend</b>：没有 NPU 的 SoC 也能走 CPU/GPU 跑通。</li>
+  </ul>
+  <p>这套组合的意思是：<strong>客户已有的模型和工程栈，大多数不用推倒重来。</strong>对一个做机顶盒方案的人来说，这降低了迁移风险，也意味着"换芯片"的切换成本被它自己压低了——它对友商同样开放，不是独占优势。</p>
+</section>
+
+<section id="s3">
+  <p class="sub">02 · BENCHMARK READING</p>
+  <h2>性能解读：哪些数字能用，哪些不能</h2>
+  <p>测试条件是 <b>A311Y3 SoC、Armbian 参考板、W4A16 量化</b>，LLM 配置为 Seq64 / Context320 / Output256，数据快照 2026-10-12。A311Y3 为台积电 6nm、8 TOPS NPU（官方投资者关系口径）。</p>
+
+  <h3>CNN 与感知类：这块是够用的</h3>
+  <table>
+    <caption>表 2　A311Y3 CNN 吞吐实测（FPS，越高越好）</caption>
+    <thead><tr><th>模型</th><th>FPS</th><th>可用性判断</th></tr></thead>
+    <tbody>
+      <tr><td>mobilenet_v2</td><td class="num">1014.2</td><td><span class="tag t-ok">远超实时</span> 可多路并发</td></tr>
+      <tr><td>BlazePose（关键点）</td><td class="num">328.4</td><td><span class="tag t-ok">实时</span> 姿态/健身场景可做</td></tr>
+      <tr><td>resnet50</td><td class="num">266.9</td><td><span class="tag t-ok">实时</span> 分类特征提取充裕</td></tr>
+      <tr><td>yolov8n</td><td class="num">191.1</td><td><span class="tag t-ok">实时</span> 家庭看护、人数检测</td></tr>
+      <tr><td>yolov8s</td><td class="num">83.1</td><td><span class="tag t-ok">实时</span> 精度更高的检测方案</td></tr>
+      <tr><td>CLIP ViT-Base</td><td class="num">73.0</td><td><span class="tag t-ok">可用</span> 图文检索、内容理解</td></tr>
+      <tr><td>Whisper tiny decoder</td><td class="num">51.6</td><td><span class="tag t-ok">可用</span> 语音转写本地化</td></tr>
+    </tbody>
+  </table>
+  <p>结论很直接：<strong>视觉与语音感知在端侧已经不是瓶颈</strong>。智能家居那套"看人、看物、听指令"的能力，成本可以压到盒子本身，不必上云。</p>
+
+  <h3>大模型：可用区间比宣传窄得多</h3>
+  <table>
+    <caption>表 3　A311Y3 LLM / VLM 运行时实测（tokens/s，越高越好）</caption>
+    <thead><tr><th>模型</th><th>tok/s</th><th>折合每 token 耗时</th><th>体感判断</th></tr></thead>
+    <tbody>
+      <tr><td>Gemma3-270M</td><td class="num">86.4</td><td>≈12ms</td><td><span class="tag t-ok">流畅</span> 意图识别、分类、改写</td></tr>
+      <tr><td>MiniCPM4-0.5B</td><td class="num">72.9</td><td>≈14ms</td><td><span class="tag t-ok">流畅</span> 轻问答、摘要</td></tr>
+      <tr><td>Qwen2-0.5B</td><td class="num">63.6</td><td>≈16ms</td><td><span class="tag t-ok">流畅</span> 同上</td></tr>
+      <tr><td>Qwen-VL2-2B</td><td class="num">22.9</td><td>≈44ms</td><td><span class="tag t-mid">可用</span> 看图问答，短输出可接受</td></tr>
+      <tr><td>DeepSeek-R1-1.5B</td><td class="num">22.7</td><td>≈44ms</td><td><span class="tag t-mid">可用</span> 小模型推理，别指望长链</td></tr>
+      <tr><td>Qwen3-4B</td><td class="num">9.0</td><td>≈111ms</td><td><span class="tag t-mid">临界</span> 能读，交互感偏慢</td></tr>
+      <tr><td>Llama2-7B</td><td class="num">5.4</td><td>≈185ms</td><td><span class="tag t-no">不可用</span> 仅适合离线批处理</td></tr>
+      <tr><td>MiniCPM-V 2.6-8B</td><td class="num">2.1</td><td>≈476ms</td><td><span class="tag t-no">不可用</span> 演示可以，产品不行</td></tr>
+    </tbody>
+  </table>
+
+  <div class="warn-box">
+    <b>不要误读成"算力不够"。</b>8 TOPS 是 INT8 峰值，而 4B 模型只有 9 tok/s、7B 只有 5.4 tok/s，瓶颈在<b>内存带宽和 16 GiB 内存容量</b>，不是 NPU 峰值算力。这意味着换更大算力的芯片不一定线性提速——选型时要看内存带宽，而不是只看 TOPS。
+  </div>
+
+  <h3>精度：量化损失在可接受范围，但有一处要留神</h3>
+  <table>
+    <caption>表 4　精度实测</caption>
+    <thead><tr><th>项目</th><th>结果</th><th>解读</th></tr></thead>
+    <tbody>
+      <tr><td>ResNet50 Top1（W8A16）</td><td class="num">75.9%</td><td>接近 FP32 参考，感知类可放心量化</td></tr>
+      <tr><td>ResNet50 Top1（W8A8）</td><td class="num">72.4%</td><td>比 W8A16 掉 3.5 个点，<b>对精度敏感的检测任务建议 W8A16</b></td></tr>
+      <tr><td>Qwen3-4B-Thinking MMLU（5-shot / 500 题）</td><td class="num">0.814</td><td>相对参考有约 4% 增益（官方口径）</td></tr>
+      <tr><td>Qwen3-4B-Instruct MMLU</td><td class="num">0.730</td><td>量化后基本无损</td></tr>
+      <tr><td>llama.cpp 路径 PPL 相对差异</td><td class="num">≤2.5%</td><td>与纯 CPU 参考接近</td></tr>
+      <tr><td>Embedding 余弦相似度</td><td class="num">≥0.998</td><td>本地向量检索可用</td></tr>
+    </tbody>
+  </table>
+  <p>另外，官方披露的适配周期值得记一笔：<strong>首个 Qwen3 系列约 4 周，之后多数模型数天内完成接入</strong>。这决定了我们新增一个模型能力的时间成本——大致可以按"1 周到 4 周"排期，不必按季度算。</p>
+</section>
+
+<section id="s4">
+  <p class="sub">03 · IMPACT ON OUR LINES</p>
+  <h2>对三条产品线分别意味着什么</h2>
+
+  <div class="two">
+    <div class="box">
+      <h4>电视盒子 Open Router 方案 <span>可行性</span></h4>
+      <ul>
+        <li><b>分流比例可以定死了：</b>小模型（≤1.5B）端侧兜底，覆盖意图识别、简单问答、隐私敏感请求；4B 作为临界档做"低峰可用"；复杂任务一律上云。</li>
+        <li><b>成本模型可重算：</b>端侧每千次调用的边际成本≈电费，不上云就没有 token 采购成本，这是"家庭计量站"最硬的账。</li>
+        <li><b>Agent Server 可直接复用：</b>OpenAI 兼容 + 流式 + 工具调用 + KV-cache，我们的路由层不用自己写端侧服务。</li>
+        <li><b>风险：</b>他们的"端云路由"是实验特性，一旦成熟，路由这层可能被芯片厂做掉——我们要抢在计量与结算层。</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h4>Token 计量 / 电表 <span>数据缺口</span></h4>
+      <ul>
+        <li><b>能用的：</b>tok/s、TTFT、内存占用、精度，这四项正好是计量表可以采集并对外呈现的指标口径。</li>
+        <li><b>缺的：</b>功耗（瓦特）、并发下的性能衰减、长时间运行稳定性、温度影响——门户一个都没给。</li>
+        <li><b>这意味着：</b>"端侧真实工况的计量数据"目前是空白，谁先做出可信口径谁定义标准。</li>
+        <li><b>建议：</b>用一块 A311Y3 开发板 + 功率计做 7×24 工况采集，产出自己的数据集，作为信通院标准工作的实证输入。</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h4>AgentHub 社区 <span>合作切口</span></h4>
+      <ul>
+        <li><b>样本价值：</b>用 GitHub 组织 + Apache-2.0 承载生态，验证了"开源协作是芯片厂拉生态的标准动作"，我们的形态方向没错。</li>
+        <li><b>空位：</b>Skills / MCP 板块"coming soon"、QQ 群与 Discord 都在"being created"——他们有工具链，没有社区运营能力。</li>
+        <li><b>切口：</b>以"为 Amlogic 开发者提供技能分发与调用结算"为名义谈合作，比空谈平台更容易落地。</li>
+        <li><b>警惕：</b>硬件厂商从底层切入口，AgentHub 不能只做目录，必须握住结算与协作记录。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="s5">
+  <p class="sub">04 · GAPS &amp; OPPORTUNITIES</p>
+  <h2>四个空白，按可抢性排序</h2>
+  <table>
+    <caption>表 5　空白与抢位建议</caption>
+    <thead><tr><th style="width:20%">空白</th><th style="width:38%">现状</th><th>我们怎么抢</th></tr></thead>
+    <tbody>
+      <tr><td><b>端侧真实工况数据</b></td><td>官方只有实验室开发板数据，无功耗、无并发、无长稳</td><td>自建 7×24 采集，产出"家庭工况性能与功耗基线"，直接喂给计量标准</td></tr>
+      <tr><td><b>Skills / MCP 分发</b></td><td>门户标注 coming soon，尚无内容</td><td>AgentHub 做端侧技能市场，先免费收录，后接按次结算</td></tr>
+      <tr><td><b>开发者社区</b></td><td>QQ 群与 Discord 均为 being created</td><td>以第三方社区身份承接，做中文端侧 AI 开发者聚集地</td></tr>
+      <tr><td><b>跨平台计量口径</b></td><td>各芯片厂各说各话，TOPS 与 tok/s 混用</td><td>推"有效吞吐 + 每 token 能耗"双指标，作为标准提案的核心</td></tr>
+    </tbody>
+  </table>
+  <div class="note">
+    <b>一句话战略：</b>晶晨把"能不能跑"这件事解决了，把"跑得值不值、算得清不清"留给了别人。后者才是计量与结算的位置。
+  </div>
+</section>
+
+<section id="s6">
+  <p class="sub">05 · OPEN QUESTIONS</p>
+  <h2>待验证清单</h2>
+  <p>以下问题公开资料回答不了，需要实测或直接问晶晨。建议按顺序推进，前四项决定可行性判断能不能落地。</p>
+  <ol class="q">
+    <li><b>功耗曲线：</b>跑 1.5B 模型持续推理时整板功耗多少瓦？这决定"每 token 电费"能不能算出来。</li>
+    <li><b>并发能力：</b>一个家庭 3–5 台设备同时请求端侧推理，吞吐衰减多少？会不会互相拖死？</li>
+    <li><b>长稳表现：</b>连续运行 72 小时后的性能与温度变化，是否降频？</li>
+    <li><b>内存上限：</b>16 GiB 下，4B 模型能支持多长上下文？超出后是换出还是直接失败？</li>
+    <li><b>算子覆盖：</b>Doc Center 的算子列表是否覆盖我们要用的模型结构？不支持时回退 CPU 的性能损失多大？</li>
+    <li><b>商务条件：</b>芯片采购量门槛、是否要求方案独占、技术支持响应时效。</li>
+    <li><b>Agent Server 路线图：</b>端云路由何时转正式特性？是否会提供计量与计费接口？——这一条最关键，如果他们自己做了计费，我们的位置要重新想。</li>
+    <li><b>Skills / MCP 计划：</b>是否接受第三方做技能分发？有没有官方推荐位机制？</li>
+  </ol>
+</section>
+
+<section id="s7">
+  <p class="sub">06 · SOURCES</p>
+  <h2>来源</h2>
+  <ul class="clean">
+    <li>Amlogic AI 开发者门户（一手，2026-12-24 核对）：<a href="https://amlogic-nn.github.io/" target="_blank" rel="noopener noreferrer">amlogic-nn.github.io</a></li>
+    <li>GitHub 开源组织：<a href="https://github.com/Amlogic-NN" target="_blank" rel="noopener noreferrer">github.com/Amlogic-NN</a></li>
+    <li>模型仓库镜像：<a href="https://huggingface.co/Amlogic-NN/amlnn-adla-models" target="_blank" rel="noopener noreferrer">Hugging Face</a> ／ <a href="https://www.modelscope.cn/models/Amlogic/amlnn-adla-models" target="_blank" rel="noopener noreferrer">ModelScope</a></li>
+    <li>llama.cpp ADLA 版方案与实测（2026-12-18）：<a href="https://jinguxun.com/article/news/11263935" target="_blank" rel="noopener noreferrer">本地推理、低延迟、易部署</a></li>
+    <li>门户上线报道（含性能数据摘录，2026-12-24）：<a href="https://m.21jingji.com/article/20261224/herald/fa59944828e957e6977ddefb45812d08_zaker.html" target="_blank" rel="noopener noreferrer">21 世纪经济报道</a></li>
+    <li>A311Y3 芯片规格（8 TOPS NPU / 6nm，2026-11-20）：<a href="https://stock.stockstar.com/QA/companyto_1808100.html" target="_blank" rel="noopener noreferrer">投资者关系答复</a></li>
+  </ul>
+  <div class="note" style="margin-top:24px">
+    <b>说明：</b>本评估基于公开资料整理，性能数字为官方开发板实测，未经我们独立复现。涉及采购、合作与路线判断的部分，需实测与商务沟通后更新。
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <h3>评估要点 · 使用建议</h3>
+    <ul>
+      <li>对内部：判断 01–05 可直接作为立项讨论的输入，表 3 是分流策略的依据。</li>
+      <li>对晶晨：待验证清单第 1、2、7 条是第一次沟通就该问的，其余可作为技术尽调项。</li>
+      <li>对标准工作：表 3 加功耗数据，即可构成"每 token 能耗"提案的第一版实证材料。</li>
+    </ul>
+    <p style="margin-top:16px">生成于 2026 年 12 月 24 日 · 数据快照 2026-10-12 · 公开资料评估，不构成采购建议</p>
+  </div>
+</footer>
+
+<script>
+document.querySelectorAll('nav.toc a').forEach(function(a){
+  a.addEventListener('click',function(e){
+    var id=this.getAttribute('href').slice(1);
+    var el=document.getElementById(id);
+    if(el){e.preventDefault();el.scrollIntoView({behavior:'smooth',block:'start'});history.replaceState(null,'','#'+id);}
+  });
+});
+</script>
+</body>
+</html>
